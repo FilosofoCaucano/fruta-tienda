@@ -1,0 +1,178 @@
+body {
+  background: #f3fdf2;
+  font-family: 'Segoe UI', sans-serif;
+  margin: 0;
+  padding: 0;
+  background-image: url('assets/TiendaFruta3.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+h2 {
+  color: #2e7d32;
+  text-align: center;
+  padding: 2rem 1rem 1rem;
+  background-color: rgba(255, 255, 255, 0.8);
+  margin: 0;
+  font-size: 2rem;
+  border-bottom: 4px solid #81c784;
+}
+
+form {
+  background-color: rgba(255, 255, 255, 0.9);
+  padding: 1.5rem;
+  margin: 2rem auto;
+  border-radius: 12px;
+  max-width: 600px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: center;
+
+  input {
+    flex: 1 1 200px;
+    padding: 10px;
+    border: 1px solid #c8e6c9;
+    border-radius: 10px;
+    font-size: 16px;
+  }
+
+  button {
+    background-color: #43a047;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background 0.3s ease;
+  }
+
+  button:hover {
+    background-color: #388e3c;
+  }
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+  max-width: 700px;
+  margin: 0 auto 2rem auto;
+}
+
+li {
+  background-color: rgba(255, 255, 255, 0.95);
+  padding: 1rem;
+  margin-bottom: 1rem;
+  border-left: 6px solid #aed581;
+  border-radius: 12px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  position: relative;
+  font-size: 18px;
+
+  s {
+    color: #888;
+  }
+
+  strong {
+    color: #2e7d32;
+    margin-left: 8px;
+  }
+
+  button {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background-color: #e53935;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 8px;
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background-color: #c62828;
+  }
+}
+
+.fruta-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.precio-descuento {
+  color: #2e7d32;
+  font-weight: bold;
+  margin-left: 8px;
+}
+
+.etiquetas {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.bono {
+  background-color: #ffcc80;
+  color: #5d4037;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.acciones {
+  display: flex;
+  gap: 10px;
+}
+
+.acciones button {
+  position: static;
+  transform: none;
+  margin-top: 10px;
+}
+
+.precio-original {
+  color: #888;
+  text-decoration: line-through;
+  margin-right: 8px;
+}
+
+.precio-descuento {
+  color: #2e7d32;
+  font-weight: bold;
+  margin-right: 6px;
+  font-size: 18px;
+}
+
+.etiqueta-descuento {
+  background-color: #ff8a65;
+  color: white;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.precio-normal {
+  color: #2e7d32;
+  font-weight: bold;
+  font-size: 18px;
+}
+
+.bono-etiqueta {
+  background-color: #ffe082;
+  color: #4e342e;
+  padding: 4px 8px;
+  border-radius: 10px;
+  font-size: 14px;
+  margin-left: 5px;
+}

@@ -1,0 +1,68 @@
+<h2>Tienda de Frutas 🍍</h2>
+
+<!-- Mensaje de acción -->
+<p *ngIf="mensaje" class="mensaje-exito">
+  {{ mensaje }}
+</p>
+
+<!-- Formulario para agregar nueva fruta -->
+<form (ngSubmit)="agregar()">
+  <input [(ngModel)]="nuevaFruta.nombre" name="nombre" placeholder="Nombre" required>
+  <input [(ngModel)]="nuevaFruta.precio" name="precio" type="number" placeholder="Precio" required>
+  <input [(ngModel)]="nuevaFruta.stock" name="stock" type="number" placeholder="Stock">
+  <input [(ngModel)]="nuevaFruta.descuento" name="descuento" type="number" placeholder="Descuento (%)">
+  <input [(ngModel)]="nuevaFruta.bono" name="bono" placeholder="Bono o promoción">
+  <button type="submit">Agregar fruta</button>
+</form>
+
+<!-- Lista de frutas -->
+<ul>
+  <li *ngFor="let fruta of frutas">
+    <!-- Vista normal -->
+    <ng-container *ngIf="frutaEnEdicion?.id !== fruta.id; else editando">
+      <div class="fruta-info">
+        <div>
+          <strong>{{ fruta.nombre }}</strong><br>
+
+          <!-- Descuento aplicado -->
+          <ng-container *ngIf="fruta.descuento && fruta.descuento > 0">
+            <s class="precio-original">${{ fruta.precio }}</s>
+            <span class="precio-descuento">${{ calcularPrecioFinal(fruta) }}</span>
+            <span class="etiqueta-descuento">-{{ fruta.descuento }}%</span>
+          </ng-container>
+
+          <!-- Sin descuento -->
+          <ng-container *ngIf="!fruta.descuento || fruta.descuento === 0">
+            <span class="precio-normal">${{ fruta.precio }}</span>
+          </ng-container>
+
+          <br>
+          <small>Stock: {{ fruta.stock }}</small>
+
+          <!-- Bono visual -->
+          <span *ngIf="fruta.bono" class="bono-etiqueta">🎁 {{ fruta.bono }}</span>
+        </div>
+
+        <div class="acciones">
+          <button (click)="editar(fruta)">Editar</button>
+          <button (click)="eliminar(fruta.id!)">Eliminar</button>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- Modo edición -->
+    <ng-template #editando>
+      <div class="fruta-edit">
+        <input [(ngModel)]="frutaEditada.nombre" [ngModelOptions]="{standalone: true}" placeholder="Nombre">
+        <input [(ngModel)]="frutaEditada.precio" [ngModelOptions]="{standalone: true}" type="number" placeholder="Precio">
+        <input [(ngModel)]="frutaEditada.stock" [ngModelOptions]="{standalone: true}" type="number" placeholder="Stock">
+        <input [(ngModel)]="frutaEditada.descuento" [ngModelOptions]="{standalone: true}" type="number" placeholder="Descuento (%)">
+        <input [(ngModel)]="frutaEditada.bono" [ngModelOptions]="{standalone: true}" placeholder="Bono o promoción">
+        <div class="acciones">
+          <button (click)="guardarEdicion()">Guardar</button>
+          <button (click)="cancelarEdicion()">Cancelar</button>
+        </div>
+      </div>
+    </ng-template>
+  </li>
+</ul>
