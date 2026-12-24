@@ -1,5 +1,7 @@
 # Fruta Tienda
 
+[![tests](https://github.com/FilosofoCaucano/fruta-tienda/actions/workflows/tests.yml/badge.svg)](https://github.com/FilosofoCaucano/fruta-tienda/actions/workflows/tests.yml)
+
 > **English:** Fruit shop inventory app. Spring Boot REST API with MySQL, and an Angular frontend to list, add, edit and delete fruits, with stock and discounts.
 
 Aplicación para administrar una tienda de frutas: listar, agregar, editar y eliminar frutas, con inventario y descuentos.
@@ -49,6 +51,13 @@ npm start
 ```
 
 La aplicación abre en <http://localhost:4200>.
+
+## Pruebas
+
+```powershell
+cd backend/backend; .\mvnw.cmd test        # usa una base de datos en memoria, sin MySQL
+cd frontend; npx ng test --watch=false
+```
 
 ## API
 
