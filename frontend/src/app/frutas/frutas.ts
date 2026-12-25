@@ -1,75 +1,99 @@
-import { Component, OnInit } from '@angular/core';
-import { NgFor, CommonModule } from '@angular/common';
+import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { HttpClientModule } from '@angular/common/http';
-import { FrutaService, Fruta } from '../servicios/fruta';
+import { Observable } from 'rxjs';
+
+import { Fruta, FrutaService } from '../servicios/fruta';
+
+const PESOS = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
+const POCAS = 10; // Desde esta cantidad para abajo se avisa que quedan pocas.
 
 @Component({
   selector: 'app-frutas',
-  standalone: true,
-  imports: [NgFor, FormsModule, HttpClientModule, CommonModule],
+  imports: [FormsModule],
   templateUrl: './frutas.html',
-  styleUrl: './frutas.scss'
+  styleUrl: './frutas.scss',
 })
 export class FrutasComponent implements OnInit {
+  private readonly frutaService = inject(FrutaService);
+
   frutas: Fruta[] = [];
-  nuevaFruta: Fruta = { nombre: '', precio: 0, stock: 0 };
-
-  frutaEnEdicion: Fruta | null = null;
-  frutaEditada: Fruta = { nombre: '', precio: 0, stock: 0 };
-
-  mensaje: string = ''; // ✅ Mensaje temporal tras guardar
-
-  constructor(private frutaService: FrutaService) {}
+  nuevaFruta = this.enBlanco();
+  frutaEditada: Fruta | null = null;
+  mensaje = '';
+  error = '';
 
   ngOnInit(): void {
     this.cargarFrutas();
   }
 
-  cargarFrutas() {
-    this.frutaService.getFrutas().subscribe(data => this.frutas = data);
+  cargarFrutas(): void {
+    this.frutaService.getFrutas().subscribe({
+      next: (frutas) => {
+        this.frutas = frutas;
+        this.error = '';
+      },
+      error: () => (this.error = 'No hay conexión con el servidor. Enciende el backend y vuelve a intentar.'),
+    });
   }
 
-  agregar() {
-    if (this.nuevaFruta.nombre && this.nuevaFruta.precio > 0) {
-      this.frutaService.agregarFruta(this.nuevaFruta).subscribe(() => {
-        this.nuevaFruta = { nombre: '', precio: 0, stock: 0 };
-        this.cargarFrutas();
-        this.mensaje = '✅ Fruta agregada correctamente';
-        setTimeout(() => this.mensaje = '', 3000);
+  agregar(): void {
+    if (this.completa(this.nuevaFruta)) {
+      this.guardar(this.frutaService.agregarFruta(this.nuevaFruta), `${this.nuevaFruta.nombre}: agregada`, () => {
+        this.nuevaFruta = this.enBlanco();
       });
     }
   }
 
-  eliminar(id: number) {
-    this.frutaService.eliminarFruta(id).subscribe(() => {
-      this.cargarFrutas();
-      this.mensaje = '🗑️ Fruta eliminada';
-      setTimeout(() => this.mensaje = '', 3000);
-    });
+  editar(fruta: Fruta): void {
+    this.frutaEditada = { ...fruta };
+  }
+
+  guardarEdicion(): void {
+    if (this.frutaEditada && this.completa(this.frutaEditada)) {
+      this.guardar(this.frutaService.actualizarFruta(this.frutaEditada), `${this.frutaEditada.nombre}: cambios guardados`, () => {
+        this.frutaEditada = null;
+      });
+    }
+  }
+
+  eliminar(fruta: Fruta): void {
+    if (confirm(`¿Eliminar ${fruta.nombre} del inventario?`)) {
+      this.guardar(this.frutaService.eliminarFruta(fruta.id!), `${fruta.nombre}: eliminada`);
+    }
   }
 
   calcularPrecioFinal(fruta: Fruta): number {
-    if (!fruta.descuento) return fruta.precio;
-    return +(fruta.precio * (1 - fruta.descuento / 100)).toFixed(2);
+    return Math.round(fruta.precio * (1 - (fruta.descuento ?? 0) / 100));
   }
 
-  editar(fruta: Fruta) {
-    console.log('🛠️ Editando fruta:', fruta); // ✅ Ayuda a depurar
-    this.frutaEnEdicion = fruta;
-    this.frutaEditada = { ...fruta }; // Copia segura
+  pesos(valor: number): string {
+    return PESOS.format(valor);
   }
 
-  cancelarEdicion() {
-    this.frutaEnEdicion = null;
+  existencias(fruta: Fruta): 'agotada' | 'pocas' | 'bien' {
+    return !fruta.stock ? 'agotada' : fruta.stock <= POCAS ? 'pocas' : 'bien';
   }
 
-  guardarEdicion() {
-    this.frutaService.actualizarFruta(this.frutaEditada).subscribe(() => {
-      this.frutaEnEdicion = null;
-      this.cargarFrutas();
-      this.mensaje = '✅ Fruta actualizada correctamente';
-      setTimeout(() => this.mensaje = '', 3000);
+  get valorDelInventario(): number {
+    return this.frutas.reduce((suma, fruta) => suma + this.calcularPrecioFinal(fruta) * (fruta.stock || 0), 0);
+  }
+
+  private guardar(peticion: Observable<unknown>, mensaje: string, alTerminar?: () => void): void {
+    peticion.subscribe({
+      next: () => {
+        alTerminar?.();
+        this.mensaje = mensaje;
+        this.cargarFrutas();
+      },
+      error: () => (this.error = 'No se pudo guardar. Revisa que el backend esté encendido.'),
     });
+  }
+
+  private completa(fruta: Fruta): boolean {
+    return !!fruta.nombre.trim() && (fruta.precio ?? 0) > 0;
+  }
+
+  private enBlanco(): Fruta {
+    return { nombre: '', precio: null!, stock: null! };
   }
 }
