@@ -8,16 +8,35 @@
 
 **[La historia del proyecto, con imágenes](https://main.dvp96gnnlun1.amplifyapp.com/proyectos/fruta-tienda.html)**
 
-Aplicación para administrar una tienda de frutas: listar, agregar, editar y eliminar frutas, con inventario y descuentos.
+Aplicación para administrar una tienda de frutas: agrega, edita y elimina frutas, aplica descuentos y avisa cuando queda poco inventario.
+
+![La tienda con el inventario y el formulario para agregar frutas](docs/app.jpg)
 
 ## Tecnologías
 
 - **Backend:** Java 17, Spring Boot 3.5, Spring Data JPA y MySQL
 - **Frontend:** Angular 20 y TypeScript
 
-## Cómo ejecutarlo
+## Pruébala sin instalar MySQL
 
-Necesitas Java 17 o superior, Node.js y MySQL. Los comandos son para PowerShell, desde la raíz del repositorio.
+Necesitas Java 17 o superior y Node.js. Los comandos son para PowerShell, desde la raíz del repositorio. El modo `demo` usa una base de datos en memoria con seis frutas de muestra.
+
+```powershell
+cd backend/backend
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=demo"
+```
+
+Y en otra terminal:
+
+```powershell
+cd frontend
+npm install
+npm start
+```
+
+La aplicación abre en <http://localhost:4200>.
+
+## Con MySQL
 
 ### 1. Base de datos
 
@@ -44,17 +63,7 @@ $env:DB_PASSWORD = "tu_contraseña"
 
 Si falta `DB_PASSWORD` o es incorrecta, MySQL responde `Access denied`.
 
-### 3. Frontend
-
-En otra terminal:
-
-```powershell
-cd frontend
-npm install
-npm start
-```
-
-La aplicación abre en <http://localhost:4200>.
+El frontend se enciende igual que en el modo `demo`.
 
 ## Pruebas
 
