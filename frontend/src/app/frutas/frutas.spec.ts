@@ -10,6 +10,7 @@ describe('FrutasComponent', () => {
   let service: jasmine.SpyObj<FrutaService>;
 
   beforeEach(async () => {
+    localStorage.setItem('tienda-idioma', 'es');
     const fruits: Fruta[] = [
       { id: 1, nombre: 'Mango', precio: 2000, stock: 10, descuento: 25 },
       { id: 2, nombre: 'Lulo', precio: 900, stock: 3 },
@@ -75,6 +76,23 @@ describe('FrutasComponent', () => {
     component.cargarFrutas();
     fixture.detectChanges();
     expect(page().querySelector('[role=alert]')?.textContent).toContain('No hay conexión');
+  });
+
+  it('speaks Spanish, English and Portuguese, and remembers the choice', () => {
+    const buttons = page().querySelectorAll<HTMLButtonElement>('.idiomas button');
+    expect([...buttons].map((button) => button.textContent)).toEqual(['ES', 'EN', 'PT']);
+
+    buttons[1].click();
+    fixture.detectChanges();
+    expect(page().querySelector('h1')?.textContent).toBe('Fruit shop');
+    expect(page().querySelector('.pocas')?.textContent).toContain('10 left');
+    expect(page().querySelector('.precio')?.textContent).toBe('$1,500');
+    expect(document.documentElement.lang).toBe('en-US');
+
+    buttons[2].click();
+    fixture.detectChanges();
+    expect(page().querySelector('[aria-label="Excluir Mango"]')).not.toBeNull();
+    expect(localStorage.getItem('tienda-idioma')).toBe('pt');
   });
 
   it('only adds fruits that have a name and a price', () => {
