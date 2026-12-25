@@ -7,6 +7,7 @@ import { AppComponent } from './app';
 
 describe('AppComponent', () => {
   it('shows the shop', async () => {
+    localStorage.setItem('tienda-idioma', 'es');
     await TestBed.configureTestingModule({
       imports: [AppComponent],
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],

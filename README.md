@@ -4,11 +4,13 @@
 
 [![tests](https://github.com/FilosofoCaucano/fruta-tienda/actions/workflows/tests.yml/badge.svg)](https://github.com/FilosofoCaucano/fruta-tienda/actions/workflows/tests.yml)
 
-> **English:** Fruit shop inventory app. Spring Boot REST API with MySQL, and an Angular frontend to list, add, edit and delete fruits, with stock and discounts.
+> **English:** Fruit shop inventory app. Spring Boot REST API with MySQL, and an Angular frontend to list, add, edit and delete fruits, with stock and discounts. The page speaks Spanish, English and Portuguese.
+>
+> **Português:** Aplicativo de estoque para uma loja de frutas. API REST com Spring Boot e MySQL, e uma página em Angular para listar, adicionar, editar e excluir frutas, com estoque e descontos. A página fala espanhol, inglês e português.
 
 **[La historia del proyecto, con imágenes](https://main.dvp96gnnlun1.amplifyapp.com/proyectos/fruta-tienda.html)**
 
-Aplicación para administrar una tienda de frutas: agrega, edita y elimina frutas, aplica descuentos y avisa cuando queda poco inventario.
+Aplicación para administrar una tienda de frutas: agrega, edita y elimina frutas, aplica descuentos y avisa cuando queda poco inventario. Funciona en español, inglés y portugués.
 
 ![La tienda con el inventario y el formulario para agregar frutas](docs/app.jpg)
 

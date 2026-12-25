@@ -22,6 +22,26 @@
   }
 }
 
+.idiomas {
+  display: flex;
+  gap: 0.25rem;
+  margin: 0 0 auto auto;
+
+  button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    color: var(--crema);
+    font-weight: 700;
+    background: rgba(20, 11, 5, 0.55);
+    border: 2px solid transparent;
+
+    &[aria-pressed='true'] {
+      border-color: var(--crema);
+    }
+  }
+}
+
 /* El toldo del puesto: franjas y un borde de ondas. */
 .toldo {
   --franja: 44px;

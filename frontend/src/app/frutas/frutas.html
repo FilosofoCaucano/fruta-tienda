@@ -1,38 +1,43 @@
 <header class="portada">
-  <h1>Tienda de frutas</h1>
+  <div class="idiomas" role="group" aria-label="Idioma · Language">
+    @for (codigo of idiomas; track codigo) {
+      <button type="button" [lang]="codigo" [attr.aria-pressed]="codigo === idioma" (click)="hablar(codigo)">{{ codigo.toUpperCase() }}</button>
+    }
+  </div>
+  <h1>{{ t.titulo }}</h1>
   @if (frutas.length) {
-    <p>{{ frutas.length }} {{ frutas.length === 1 ? 'fruta' : 'frutas' }} · {{ pesos(valorDelInventario) }} en inventario</p>
+    <p>{{ frutas.length }} {{ frutas.length === 1 ? t.fruta : t.frutas }} · {{ pesos(valorDelInventario) }} {{ t.enInventario }}</p>
   }
 </header>
 <div class="toldo" aria-hidden="true"></div>
 
 <main>
   <section class="nueva" aria-labelledby="titulo-nueva">
-    <h2 id="titulo-nueva">Nueva fruta</h2>
+    <h2 id="titulo-nueva">{{ t.nueva }}</h2>
     <form (ngSubmit)="agregar()">
-      <label class="ancho">Nombre
-        <input [(ngModel)]="nuevaFruta.nombre" name="nombre" placeholder="Maracuyá" required>
+      <label class="ancho">{{ t.nombre }}
+        <input [(ngModel)]="nuevaFruta.nombre" name="nombre" [placeholder]="t.ejemploNombre" required>
       </label>
-      <label>Precio
+      <label>{{ t.precio }}
         <input [(ngModel)]="nuevaFruta.precio" name="precio" type="number" min="1" placeholder="5200" required>
       </label>
-      <label>Cantidad
+      <label>{{ t.cantidad }}
         <input [(ngModel)]="nuevaFruta.stock" name="stock" type="number" min="0" placeholder="30">
       </label>
-      <label>Descuento (%)
+      <label>{{ t.descuento }}
         <input [(ngModel)]="nuevaFruta.descuento" name="descuento" type="number" min="0" max="100" placeholder="0">
       </label>
-      <label>Promoción
-        <input [(ngModel)]="nuevaFruta.bono" name="bono" placeholder="Lleva 3 y paga 2">
+      <label>{{ t.promocion }}
+        <input [(ngModel)]="nuevaFruta.bono" name="bono" [placeholder]="t.ejemploPromocion">
       </label>
-      <button type="submit" class="principal ancho">Agregar fruta</button>
+      <button type="submit" class="principal ancho">{{ t.agregar }}</button>
     </form>
   </section>
 
   <section class="inventario" aria-labelledby="titulo-inventario">
-    <h2 id="titulo-inventario">Inventario</h2>
+    <h2 id="titulo-inventario">{{ t.inventario }}</h2>
     @if (error) {
-      <p class="error" role="alert">{{ error }} <button type="button" (click)="cargarFrutas()">Reintentar</button></p>
+      <p class="error" role="alert">{{ error }} <button type="button" (click)="cargarFrutas()">{{ t.reintentar }}</button></p>
     }
     <p class="mensaje" role="status">{{ mensaje }}</p>
 
@@ -41,23 +46,23 @@
         <li [class.editando]="frutaEditada?.id === fruta.id">
           @if (frutaEditada && frutaEditada.id === fruta.id) {
             <form (ngSubmit)="guardarEdicion()">
-              <label class="ancho">Nombre
+              <label class="ancho">{{ t.nombre }}
                 <input [(ngModel)]="frutaEditada.nombre" name="nombre" required>
               </label>
-              <label>Precio
+              <label>{{ t.precio }}
                 <input [(ngModel)]="frutaEditada.precio" name="precio" type="number" min="1" required>
               </label>
-              <label>Cantidad
+              <label>{{ t.cantidad }}
                 <input [(ngModel)]="frutaEditada.stock" name="stock" type="number" min="0">
               </label>
-              <label>Descuento (%)
+              <label>{{ t.descuento }}
                 <input [(ngModel)]="frutaEditada.descuento" name="descuento" type="number" min="0" max="100">
               </label>
-              <label>Promoción
+              <label>{{ t.promocion }}
                 <input [(ngModel)]="frutaEditada.bono" name="bono">
               </label>
-              <button type="submit" class="principal">Guardar</button>
-              <button type="button" (click)="frutaEditada = null">Cancelar</button>
+              <button type="submit" class="principal">{{ t.guardar }}</button>
+              <button type="button" (click)="frutaEditada = null">{{ t.cancelar }}</button>
             </form>
           } @else {
             <div class="datos">
@@ -69,9 +74,9 @@
               }
               <span class="existencias {{ existencias(fruta) }}">
                 @switch (existencias(fruta)) {
-                  @case ('agotada') { Agotada }
-                  @case ('pocas') { Quedan {{ fruta.stock }} }
-                  @default { {{ fruta.stock }} disponibles }
+                  @case ('agotada') { {{ t.agotada }} }
+                  @case ('pocas') { {{ t.quedan(fruta.stock) }} }
+                  @default { {{ t.disponibles(fruta.stock) }} }
                 }
               </span>
               @if (fruta.bono) {
@@ -79,14 +84,14 @@
               }
             </div>
             <div class="acciones">
-              <button type="button" (click)="editar(fruta)" [attr.aria-label]="'Editar ' + fruta.nombre">Editar</button>
-              <button type="button" class="peligro" (click)="eliminar(fruta)" [attr.aria-label]="'Eliminar ' + fruta.nombre">Eliminar</button>
+              <button type="button" (click)="editar(fruta)" [attr.aria-label]="t.editar + ' ' + fruta.nombre">{{ t.editar }}</button>
+              <button type="button" class="peligro" (click)="eliminar(fruta)" [attr.aria-label]="t.eliminar + ' ' + fruta.nombre">{{ t.eliminar }}</button>
             </div>
           }
         </li>
       } @empty {
         @if (!error) {
-          <li class="vacio">Todavía no hay frutas. Agrega la primera.</li>
+          <li class="vacio">{{ t.vacio }}</li>
         }
       }
     </ul>

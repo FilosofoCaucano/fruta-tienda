@@ -2,9 +2,9 @@ import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Observable } from 'rxjs';
 
+import { IDIOMAS, Idioma, REGION, TEXTOS, idiomaInicial, recordarIdioma } from '../idiomas';
 import { Fruta, FrutaService } from '../servicios/fruta';
 
-const PESOS = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
 const POCAS = 10; // Desde esta cantidad para abajo se avisa que quedan pocas.
 
 @Component({
@@ -22,8 +22,27 @@ export class FrutasComponent implements OnInit {
   mensaje = '';
   error = '';
 
+  readonly idiomas = IDIOMAS;
+  idioma!: Idioma;
+  t!: (typeof TEXTOS)[Idioma];
+  private moneda!: Intl.NumberFormat;
+
+  constructor() {
+    this.hablar(idiomaInicial());
+  }
+
   ngOnInit(): void {
     this.cargarFrutas();
+  }
+
+  hablar(idioma: Idioma): void {
+    this.idioma = idioma;
+    this.t = TEXTOS[idioma];
+    this.moneda = new Intl.NumberFormat(REGION[idioma], { style: 'currency', currency: 'COP', currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0 });
+    this.mensaje = this.error = '';
+    document.documentElement.lang = REGION[idioma];
+    document.title = this.t.titulo;
+    recordarIdioma(idioma);
   }
 
   cargarFrutas(): void {
@@ -32,13 +51,13 @@ export class FrutasComponent implements OnInit {
         this.frutas = frutas;
         this.error = '';
       },
-      error: () => (this.error = 'No hay conexión con el servidor. Enciende el backend y vuelve a intentar.'),
+      error: () => (this.error = this.t.sinConexion),
     });
   }
 
   agregar(): void {
     if (this.completa(this.nuevaFruta)) {
-      this.guardar(this.frutaService.agregarFruta(this.nuevaFruta), `${this.nuevaFruta.nombre}: agregada`, () => {
+      this.guardar(this.frutaService.agregarFruta(this.nuevaFruta), this.t.agregada(this.nuevaFruta.nombre), () => {
         this.nuevaFruta = this.enBlanco();
       });
     }
@@ -50,15 +69,15 @@ export class FrutasComponent implements OnInit {
 
   guardarEdicion(): void {
     if (this.frutaEditada && this.completa(this.frutaEditada)) {
-      this.guardar(this.frutaService.actualizarFruta(this.frutaEditada), `${this.frutaEditada.nombre}: cambios guardados`, () => {
+      this.guardar(this.frutaService.actualizarFruta(this.frutaEditada), this.t.guardada(this.frutaEditada.nombre), () => {
         this.frutaEditada = null;
       });
     }
   }
 
   eliminar(fruta: Fruta): void {
-    if (confirm(`¿Eliminar ${fruta.nombre} del inventario?`)) {
-      this.guardar(this.frutaService.eliminarFruta(fruta.id!), `${fruta.nombre}: eliminada`);
+    if (confirm(this.t.confirmar(fruta.nombre))) {
+      this.guardar(this.frutaService.eliminarFruta(fruta.id!), this.t.eliminada(fruta.nombre));
     }
   }
 
@@ -67,7 +86,7 @@ export class FrutasComponent implements OnInit {
   }
 
   pesos(valor: number): string {
-    return PESOS.format(valor);
+    return this.moneda.format(valor);
   }
 
   existencias(fruta: Fruta): 'agotada' | 'pocas' | 'bien' {
@@ -85,7 +104,7 @@ export class FrutasComponent implements OnInit {
         this.mensaje = mensaje;
         this.cargarFrutas();
       },
-      error: () => (this.error = 'No se pudo guardar. Revisa que el backend esté encendido.'),
+      error: () => (this.error = this.t.sinGuardar),
     });
   }
 
